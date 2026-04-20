@@ -53,6 +53,78 @@ faceit-mcp
 python -m faceit_mcp
 ```
 
+## Try it with the MCP Inspector
+
+The [MCP Inspector](https://github.com/modelcontextprotocol/inspector) is a
+browser UI for exploring and calling a live MCP server. The `mcp[cli]`
+dependency installs a `mcp dev` helper that launches the Inspector and
+wires it to this server over stdio in one command.
+
+Prerequisites:
+
+- Node.js 18+ on `PATH` (the Inspector runs via `npx`).
+- [`uv`](https://docs.astral.sh/uv/) on `PATH` (used by `mcp dev` to spawn a
+  throwaway env with the package installed).
+- `FACEIT_API_KEY` available to the server process. The simplest route is
+  a `.env` file at the repo root — it is auto-loaded by `config.py`:
+
+  ```bash
+  cp .env.example .env
+  # then edit .env and set FACEIT_API_KEY=...
+  ```
+
+Launch (with the venv active, so that `mcp` resolves to the one installed
+by `mcp[cli]`):
+
+```bash
+source .venv/bin/activate
+mcp dev src/faceit_mcp/server.py:mcp --with-editable .
+```
+
+If you'd rather not activate the venv, call the binary directly:
+
+```bash
+./.venv/bin/mcp dev src/faceit_mcp/server.py:mcp --with-editable .
+```
+
+What happens:
+
+- `uv` creates a temporary env and installs this project editable so
+  `from faceit_mcp.tools import register_all` resolves.
+- The `mcp` object in `src/faceit_mcp/server.py` is loaded.
+- The Inspector web UI comes up at `http://localhost:6274/` (the proxy
+  listens on `:6277`). `mcp dev` prints a URL containing a
+  `MCP_PROXY_AUTH_TOKEN` query parameter — open that URL so the session
+  authenticates automatically, or copy the token into the UI.
+- Your browser is opened automatically. If not, paste the printed URL.
+
+What to try in the UI:
+
+1. Click **Connect** (it usually auto-connects).
+2. Open the **Tools** tab; all 64 `faceit_*` tools should be listed with
+   their enriched "Use this when / Prefer X when" descriptions.
+3. Good end-to-end smoke sequence:
+   - `faceit_getAllGames` (no params) — proves auth works.
+   - `faceit_searchPlayers` with `nickname: "s1mple"` — grab a `player_id`.
+   - `faceit_getPlayer` with that `player_id`.
+   - `faceit_getPlayerLifetimeStats` with the same `player_id` and
+     `game_id: "cs2"`.
+   - `faceit_getPlayerRecentMatchStats` with the same ids and `limit: 5` —
+     compare with the lifetime variant.
+
+Stop the Inspector with `Ctrl+C` in the terminal that launched it.
+
+Troubleshooting:
+
+- **401 from a tool call:** `FACEIT_API_KEY` is missing or invalid. Check
+  the `.env` file, or re-export the variable in the shell before running
+  `mcp dev`.
+- **`ImportError: attempted relative import with no known parent package`:**
+  you're not on the current `server.py` (it uses absolute imports). Pull
+  the latest changes, or run `pip install -e .` again.
+- **`EADDRINUSE` on 6274/6277:** a previous Inspector is still bound.
+  `pkill -f '@modelcontextprotocol/inspector'` or close the old process.
+
 ## Use it from Cursor
 
 Add the server to `~/.cursor/mcp.json` (or the workspace-local
