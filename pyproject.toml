@@ -8,14 +8,30 @@ version = "0.1.0"
 description = "MCP server exposing the FACEIT Data API v4 as typed tools."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "Proprietary" }
+license = "MIT"
 authors = [{ name = "faceit-mcp contributors" }]
 keywords = ["mcp", "faceit", "esports", "model-context-protocol"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
 dependencies = [
     "mcp[cli]>=1.2",
     "httpx>=0.27",
     "python-dotenv>=1.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/sebazai/faceit-mcp"
+Repository = "https://github.com/sebazai/faceit-mcp"
+Issues = "https://github.com/sebazai/faceit-mcp/issues"
 
 [project.scripts]
 faceit-mcp = "faceit_mcp.server:main"
